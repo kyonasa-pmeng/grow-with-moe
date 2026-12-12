@@ -14,7 +14,12 @@
 
 两个游戏都带家长友好的设定：数据只存在本机浏览器，不需要账号，也没有服务器。
 
-## 直接玩（静态网页）
+## 直接玩（在线 / 本地）
+
+**在线玩（GitHub Pages）**：<https://kyonasa-pmeng.github.io/grow-with-moe/>
+
+- 时光小芽：<https://kyonasa-pmeng.github.io/grow-with-moe/sprout-time/standalone/>
+- 单词雨：<https://kyonasa-pmeng.github.io/grow-with-moe/wordfall/standalone/>
 
 仓库根目录和两个 `standalone/` 都是纯静态页面，不需要构建。
 
@@ -28,8 +33,7 @@ python3 -m http.server 7331
 - 时光小芽：<http://127.0.0.1:7331/sprout-time/standalone/>
 - 单词雨：<http://127.0.0.1:7331/wordfall/standalone/>
 
-如果启用 GitHub Pages（Settings → Pages → Deploy from a branch → `main` / `root`），
-可以直接访问 `https://kyonasa-pmeng.github.io/grow-with-moe/`。
+Pages 已经配置为 `main` 分支根目录；推送后通常一两分钟生效。
 
 ## 装进 DSH
 
