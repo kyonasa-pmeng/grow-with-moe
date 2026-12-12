@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4fff9" />
+    <meta name="description" content="Grow with Moe：两个给 Moe 的小游戏——时光小芽（时间管理养成）和单词雨（英语单词打字）。" />
+    <title>Grow with Moe</title>
+    <link rel="icon" href="sprout-time/icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #3e3a57;
+        --muted: #7d7797;
+        --mint: #7fd3a8;
+        --mint-d: #2e8f6b;
+        --line: #e3f1e8;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+        background:
+          radial-gradient(circle at 8% 0%, #e8fff5 0, transparent 42%),
+          radial-gradient(circle at 94% 10%, #e5f7ff 0, transparent 38%),
+          linear-gradient(180deg, #f9fffc, #effaff 62%, #f7fff9);
+        -webkit-font-smoothing: antialiased;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.3;
+        background-image: radial-gradient(#b5e2c7 1px, transparent 1px);
+        background-size: 20px 20px;
+        -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 60%);
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 60%);
+      }
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: min(1000px, 100%);
+        margin: 0 auto;
+        padding: clamp(32px, 6vw, 72px) clamp(16px, 4vw, 40px) 32px;
+      }
+      .kicker {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #eafbf2;
+        color: #3e9e77;
+        font-size: 9.5px;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+      }
+      h1 {
+        margin: 16px 0 8px;
+        font-size: clamp(40px, 7vw, 68px);
+        line-height: 0.98;
+        letter-spacing: -0.025em;
+        font-weight: 900;
+      }
+      h1 em { font-style: normal; color: var(--mint-d); }
+      .lead {
+        margin: 0;
+        max-width: 52ch;
+        font-size: 13px;
+        line-height: 1.8;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .games {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: clamp(24px, 4vw, 40px);
+      }
+      .game {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 22px;
+        border: 2px solid var(--line);
+        border-radius: 24px;
+        background: rgba(255, 253, 247, 0.94);
+        color: inherit;
+        text-decoration: none;
+        box-shadow: 0 24px 50px -32px rgba(40, 90, 70, 0.35);
+        transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      }
+      .game:hover {
+        transform: translateY(-3px);
+        border-color: #bfe8d3;
+        box-shadow: 0 28px 58px -30px rgba(40, 90, 70, 0.42);
+      }
+      .game:focus-visible { outline: 2px solid var(--mint-d); outline-offset: 3px; }
+      .game-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .game-head img {
+        width: 62px;
+        height: 62px;
+        border-radius: 14px;
+        box-shadow: 0 5px 0 rgba(120, 190, 160, 0.15);
+      }
+      .tag {
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: #f6f3fc;
+        border: 1.5px solid #eee8fa;
+        color: #655a9a;
+        font-size: 9.5px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .game h2 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.01em; }
+      .en {
+        font-size: 9px;
+        font-weight: 900;
+        letter-spacing: 0.22em;
+        color: #a3b4ab;
+      }
+      .game p {
+        margin: 8px 0 0;
+        font-size: 12px;
+        line-height: 1.7;
+        color: #7d8791;
+        font-weight: 600;
+      }
+      .go {
+        margin-top: 16px;
+        font-size: 12px;
+        font-weight: 900;
+        color: var(--mint-d);
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #a3b4ab;
+      }
+      @media (max-width: 720px) {
+        .games { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <span class="kicker">FOR MOE · TWO LITTLE GAMES</span>
+      <h1>Grow with <em>Moe</em></h1>
+      <p class="lead">两个小游戏：一个练习英语单词，一个练习管理时间。都可以直接在线玩，也可以装进 DeepSeek Harness。</p>
+
+      <section class="games" aria-label="游戏">
+        <a class="game" href="sprout-time/standalone/">
+          <div class="game-head">
+            <img src="sprout-time/icon.svg" alt="" width="62" height="62" />
+            <span class="tag">养成 · 时间管理</span>
+          </div>
+          <h2>时光小芽</h2>
+          <span class="en">SPROUT TIME</span>
+          <p>规划每天的 To-do，在计划时间内完成，为小芽收集 50 件主题装扮。集齐套装拿奖牌和 ¥5 券，连续 30 天拿金色 ¥10 券。</p>
+          <span class="go">开始游戏 →</span>
+        </a>
+
+        <a class="game" href="wordfall/standalone/">
+          <div class="game-head">
+            <img src="wordfall/icon.svg" alt="" width="62" height="62" />
+            <span class="tag">英语 · 打字</span>
+          </div>
+          <h2>单词雨</h2>
+          <span class="en">WORD FALL</span>
+          <p>句子在坠落，单词是唯一的伞。中英双语提示，打出英文单词击落卡片，练 A1 到 KET / PET / FCE 高频词。</p>
+          <span class="go">开始游戏 →</span>
+        </a>
+      </section>
+
+      <footer>
+        <span>独立网页版 · 进度只存在本机浏览器</span>
+        <span>也可以作为 DSH 插件安装 · 见 README</span>
+      </footer>
+    </main>
+  </body>
+</html>

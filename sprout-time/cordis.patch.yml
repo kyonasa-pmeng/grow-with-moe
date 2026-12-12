@@ -1,0 +1,4 @@
+- insert:
+    - id: sprout-time
+      name: '@local/sprout-time'
+      config: {}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#eaf8ff" />
+    <meta
+      name="description"
+      content="时光小芽 Sprout Time：像素风时间管理养成小游戏。完成每日日常，收集 50 件主题装扮，解锁奖牌和兑换券。"
+    />
+    <title>时光小芽 · Sprout Time</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="host.css?v=1" />
+  </head>
+  <body>
+    <div id="root"><div class="st-host-boot">正在加载 时光小芽…</div></div>
+    <noscript>
+      <div class="st-host-boot">这个游戏需要 JavaScript 才能运行。</div>
+    </noscript>
+
+    <script src="vendor/react.production.min.js"></script>
+    <script src="vendor/react-dom.production.min.js"></script>
+    <script src="host.js?v=1"></script>
+    <script src="game.js?v=1"></script>
+    <script>
+      window.SproutTimeHost.start();
+    </script>
+  </body>
+</html>
