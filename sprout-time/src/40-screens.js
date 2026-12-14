@@ -273,7 +273,10 @@
               h('div', { className: 'st-page-title' }, t('tasks.title')),
               h('div', { className: 'st-page-sub' }, t('tasks.sub'))
             ),
-            h('span', { className: 'st-date-tag' }, dateLabel(save.day, lang))
+            h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' } },
+              h('span', { className: 'st-date-tag' }, dateLabel(save.day, lang)),
+              h('span', { className: 'st-chip gold' }, h(Icon, { name: 'clock', size: 11 }), t('tasks.deadline', { time: TASK_DEADLINE }))
+            )
           ),
           h('div', { className: 'st-progress-line' },
             h('div', { className: 'st-bar' }, h('i', { style: { width: (total ? Math.round(done / total * 100) : 0) + '%' } })),
@@ -294,7 +297,7 @@
             save.tasks.length === 0
               ? h('div', { className: 'st-empty' }, t('tasks.empty'))
               : save.tasks.map((task, index) => {
-                  const limit = taskWindow(save.day, task);
+                  const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task) };
                   const invalid = !taskWindowValid(task);
                   const running = !task.done && !!task.startedAt;
                   const remaining = running ? remainingClock(limit.end, now) : null;
@@ -336,6 +339,7 @@
                           className: 'st-time',
                           type: 'time',
                           value: task.end,
+                          max: TASK_DEADLINE,
                           disabled: task.done || running || achieved,
                           'aria-label': t('tasks.finish'),
                           onChange: (event) => props.onTimeChange(task.id, 'end', event.target.value),
@@ -410,7 +414,8 @@
           h('div', { className: 'st-card' },
             h('div', { className: 'st-card-title' }, h(Icon, { name: 'sparkle' }), t('tasks.reward')),
             h('div', { className: 'st-gift-hint' },
-              h('div', null, t('tasks.rewardBody')),
+              h('div', null, t('tasks.deadlineNote', { time: TASK_DEADLINE })),
+              h('div', { style: { marginTop: '4px' } }, t('tasks.rewardBody')),
               h('div', { style: { marginTop: '4px' } }, t('tasks.streakBody'))
             )
           ),

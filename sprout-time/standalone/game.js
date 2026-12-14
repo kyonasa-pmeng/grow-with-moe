@@ -230,6 +230,9 @@ window.__ModuleLoader__.load({
       'tasks.setProgress': '{n}/10',
       'tasks.reward': '今日奖励',
       'tasks.rewardBody': '全部准时完成，就能获得 1 件新装扮。',
+      'tasks.deadline': '今日截止 {time}',
+      'tasks.deadlineNote': '打卡项要在 {time} 前全部完成。',
+      'tasks.deadlineClamp': '截止时间不能晚于 {time}。',
       'tasks.streakBody': '连续 30 天，还有金色 10 元兑换券。',
       'tasks.total': '共 {n} 项',
       'tasks.empty': '今天还没有安排，点「添加一项」开始吧。',
@@ -483,6 +486,9 @@ window.__ModuleLoader__.load({
       'tasks.setProgress': '{n}/10',
       'tasks.reward': "Today's reward",
       'tasks.rewardBody': 'Finish everything on time to win 1 new outfit.',
+      'tasks.deadline': 'Cutoff {time}',
+      'tasks.deadlineNote': 'Finish every check-in before {time}.',
+      'tasks.deadlineClamp': 'The cutoff cannot be later than {time}.',
       'tasks.streakBody': 'A 30-day streak also wins a golden ¥10 coupon.',
       'tasks.total': '{n} tasks',
       'tasks.empty': 'Nothing planned. Tap “Add a task” to begin.',
@@ -727,6 +733,21 @@ window.__ModuleLoader__.load({
       return timeToMinutes(task.end) > timeToMinutes(task.start);
     }
 
+    function clampTaskDeadline(task) {
+      let end = validTime(task.end) ? task.end : TASK_DEADLINE;
+      if (timeToMinutes(end) > TASK_DEADLINE_MINUTES) end = TASK_DEADLINE;
+      let start = validTime(task.start) ? task.start : '08:00';
+      if (timeToMinutes(start) >= timeToMinutes(end)) {
+        start = minutesToTime(Math.max(0, timeToMinutes(end) - 30));
+      }
+      return Object.assign({}, task, { start, end });
+    }
+
+    function taskDeadline(day, task) {
+      const end = Math.min(timeToMinutes(task.end), TASK_DEADLINE_MINUTES);
+      return taskWindow(day, { start: task.start, end: minutesToTime(end) }).end;
+    }
+
     function remainingClock(end, now) {
       const ms = end.getTime() - now.getTime();
       if (ms <= 0) return null;
@@ -814,27 +835,24 @@ window.__ModuleLoader__.load({
       en: ['Pack the bag', 'Homework', 'Reading time', 'Move around', 'Tidy the room', 'Bedtime routine'],
     };
     const DEFAULT_TASK_DURATIONS = [10, 30, 20, 20, 10, 15];
+    const TASK_DEADLINE = '21:30';
+    const TASK_DEADLINE_MINUTES = 21 * 60 + 30;
 
     function defaultTasks(now, lang) {
       const names = DEFAULT_TASK_NAMES[lang] || DEFAULT_TASK_NAMES.zh;
       const startMinutes = now.getHours() * 60 + now.getMinutes();
+      const latestStart = TASK_DEADLINE_MINUTES - 30;
       let cursor = Math.ceil((startMinutes + 5) / 5) * 5;
-      if (cursor > 23 * 60 + 30) cursor = 7 * 60;
+      if (cursor > latestStart) cursor = latestStart - 30;
       return names.map((name, index) => {
         const duration = DEFAULT_TASK_DURATIONS[index] || 15;
-        let start = cursor;
-        let end = start + duration;
-        if (start > 23 * 60 + 50) {
-          start = 7 * 60;
-          end = start + duration;
-        }
-        if (end > 23 * 60 + 59) end = 23 * 60 + 59;
-        cursor = Math.min(end + 5, 23 * 60 + 55);
+        const start = Math.min(cursor, latestStart);
+        cursor = Math.min(start + duration + 5, TASK_DEADLINE_MINUTES - 15);
         return {
           id: 'task-' + (index + 1) + '-' + Math.random().toString(36).slice(2, 6),
           title: name,
           start: minutesToTime(start),
-          end: minutesToTime(end),
+          end: TASK_DEADLINE,
           done: false,
           late: false,
           startedAt: null,
@@ -845,7 +863,7 @@ window.__ModuleLoader__.load({
 
     function createSave(name, gender, now, lang) {
       return {
-        version: 1,
+        version: 2,
         character: { name, gender, createdAt: now.toISOString() },
         day: dateKey(now),
         tasks: defaultTasks(now, lang),
@@ -870,7 +888,7 @@ window.__ModuleLoader__.load({
         const id = raw.equipped && raw.equipped[slot.id];
         if (id && ITEM_BY_ID[id] && ITEM_BY_ID[id].slot === slot.id && owned.indexOf(id) >= 0) equipped[slot.id] = id;
       });
-      const tasks = Array.isArray(raw.tasks) ? raw.tasks.filter((task) => task && typeof task === 'object' && typeof task.id === 'string').map((task) => ({
+      const rawTasks = Array.isArray(raw.tasks) ? raw.tasks.filter((task) => task && typeof task === 'object' && typeof task.id === 'string').map((task) => ({
         id: task.id,
         title: typeof task.title === 'string' ? task.title.slice(0, 24) : '',
         start: validTime(task.start) ? task.start : '08:00',
@@ -880,6 +898,11 @@ window.__ModuleLoader__.load({
         startedAt: typeof task.startedAt === 'string' ? task.startedAt : null,
         doneAt: typeof task.doneAt === 'string' ? task.doneAt : null,
       })) : [];
+      const rawVersion = Number(raw.version) || 1;
+      const tasks = rawTasks.map((task) => {
+        const migrated = rawVersion < 2 ? Object.assign({}, task, { end: TASK_DEADLINE }) : task;
+        return clampTaskDeadline(migrated);
+      });
       const medals = Array.isArray(raw.medals) ? raw.medals.filter((medal) => medal && typeof medal.id === 'string' && typeof medal.earnedAt === 'string' && (medal.kind === 'theme' || medal.kind === 'streak' || medal.kind === 'custom')).map((medal) => ({
         id: medal.id,
         kind: medal.kind,
@@ -905,7 +928,7 @@ window.__ModuleLoader__.load({
         ? { salt: raw.pin.salt, hash: raw.pin.hash, question: raw.pin.question, answerHash: raw.pin.answerHash }
         : null;
       return {
-        version: 1,
+        version: 2,
         character: {
           name: raw.character.name.slice(0, 12),
           gender: raw.character.gender === 'boy' ? 'boy' : 'girl',
@@ -2867,7 +2890,10 @@ window.__ModuleLoader__.load({
               h('div', { className: 'st-page-title' }, t('tasks.title')),
               h('div', { className: 'st-page-sub' }, t('tasks.sub'))
             ),
-            h('span', { className: 'st-date-tag' }, dateLabel(save.day, lang))
+            h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' } },
+              h('span', { className: 'st-date-tag' }, dateLabel(save.day, lang)),
+              h('span', { className: 'st-chip gold' }, h(Icon, { name: 'clock', size: 11 }), t('tasks.deadline', { time: TASK_DEADLINE }))
+            )
           ),
           h('div', { className: 'st-progress-line' },
             h('div', { className: 'st-bar' }, h('i', { style: { width: (total ? Math.round(done / total * 100) : 0) + '%' } })),
@@ -2888,7 +2914,7 @@ window.__ModuleLoader__.load({
             save.tasks.length === 0
               ? h('div', { className: 'st-empty' }, t('tasks.empty'))
               : save.tasks.map((task, index) => {
-                  const limit = taskWindow(save.day, task);
+                  const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task) };
                   const invalid = !taskWindowValid(task);
                   const running = !task.done && !!task.startedAt;
                   const remaining = running ? remainingClock(limit.end, now) : null;
@@ -2930,6 +2956,7 @@ window.__ModuleLoader__.load({
                           className: 'st-time',
                           type: 'time',
                           value: task.end,
+                          max: TASK_DEADLINE,
                           disabled: task.done || running || achieved,
                           'aria-label': t('tasks.finish'),
                           onChange: (event) => props.onTimeChange(task.id, 'end', event.target.value),
@@ -3004,7 +3031,8 @@ window.__ModuleLoader__.load({
           h('div', { className: 'st-card' },
             h('div', { className: 'st-card-title' }, h(Icon, { name: 'sparkle' }), t('tasks.reward')),
             h('div', { className: 'st-gift-hint' },
-              h('div', null, t('tasks.rewardBody')),
+              h('div', null, t('tasks.deadlineNote', { time: TASK_DEADLINE })),
+              h('div', { style: { marginTop: '4px' } }, t('tasks.rewardBody')),
               h('div', { style: { marginTop: '4px' } }, t('tasks.streakBody'))
             )
           ),
@@ -3785,7 +3813,7 @@ window.__ModuleLoader__.load({
         const task = save.tasks.find((entry) => entry.id === taskId);
         if (!task || task.done) return;
         const now = new Date();
-        const limit = taskWindow(save.day, task);
+        const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task) };
         let message = t('tasks.startOk');
         if (now.getTime() < limit.start.getTime()) message = t('tasks.startEarly');
         else if (now.getTime() > limit.end.getTime()) message = t('tasks.startLate');
@@ -3802,7 +3830,7 @@ window.__ModuleLoader__.load({
         const task = save.tasks.find((entry) => entry.id === taskId);
         if (!task || task.done) return;
         const now = new Date();
-        const limit = taskWindow(save.day, task);
+        const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task) };
         const late = now.getTime() > limit.end.getTime();
         const early = now.getTime() < limit.start.getTime();
         const next = Object.assign({}, save, {
@@ -3833,9 +3861,14 @@ window.__ModuleLoader__.load({
 
       const changeTaskTime = (taskId, field, value) => {
         if (!save || !value) return;
+        let nextValue = value;
+        if (field === 'end' && timeToMinutes(value) > TASK_DEADLINE_MINUTES) {
+          nextValue = TASK_DEADLINE;
+          showToast(t('tasks.deadlineClamp', { time: TASK_DEADLINE }), 'warn');
+        }
         setSave(Object.assign({}, save, {
           tasks: save.tasks.map((entry) => (
-            entry.id === taskId ? Object.assign({}, entry, { [field]: value }) : entry
+            entry.id === taskId ? Object.assign({}, entry, { [field]: nextValue }) : entry
           )),
         }));
       };
@@ -3852,12 +3885,12 @@ window.__ModuleLoader__.load({
       const addTask = () => {
         if (!save) return;
         const now = new Date();
-        const startMinutes = Math.min(23 * 60 + 30, Math.ceil((now.getHours() * 60 + now.getMinutes() + 5) / 5) * 5);
+        const startMinutes = Math.min(TASK_DEADLINE_MINUTES - 30, Math.ceil((now.getHours() * 60 + now.getMinutes() + 5) / 5) * 5);
         const task = {
           id: uid('task'),
           title: t('tasks.newTask'),
           start: minutesToTime(startMinutes),
-          end: minutesToTime(Math.min(23 * 60 + 59, startMinutes + 20)),
+          end: TASK_DEADLINE,
           done: false,
           late: false,
           startedAt: null,

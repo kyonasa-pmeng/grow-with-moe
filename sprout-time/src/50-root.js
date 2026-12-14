@@ -137,7 +137,7 @@
         const task = save.tasks.find((entry) => entry.id === taskId);
         if (!task || task.done) return;
         const now = new Date();
-        const limit = taskWindow(save.day, task);
+        const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task) };
         let message = t('tasks.startOk');
         if (now.getTime() < limit.start.getTime()) message = t('tasks.startEarly');
         else if (now.getTime() > limit.end.getTime()) message = t('tasks.startLate');
@@ -154,7 +154,7 @@
         const task = save.tasks.find((entry) => entry.id === taskId);
         if (!task || task.done) return;
         const now = new Date();
-        const limit = taskWindow(save.day, task);
+        const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task) };
         const late = now.getTime() > limit.end.getTime();
         const early = now.getTime() < limit.start.getTime();
         const next = Object.assign({}, save, {
@@ -185,9 +185,14 @@
 
       const changeTaskTime = (taskId, field, value) => {
         if (!save || !value) return;
+        let nextValue = value;
+        if (field === 'end' && timeToMinutes(value) > TASK_DEADLINE_MINUTES) {
+          nextValue = TASK_DEADLINE;
+          showToast(t('tasks.deadlineClamp', { time: TASK_DEADLINE }), 'warn');
+        }
         setSave(Object.assign({}, save, {
           tasks: save.tasks.map((entry) => (
-            entry.id === taskId ? Object.assign({}, entry, { [field]: value }) : entry
+            entry.id === taskId ? Object.assign({}, entry, { [field]: nextValue }) : entry
           )),
         }));
       };
@@ -204,12 +209,12 @@
       const addTask = () => {
         if (!save) return;
         const now = new Date();
-        const startMinutes = Math.min(23 * 60 + 30, Math.ceil((now.getHours() * 60 + now.getMinutes() + 5) / 5) * 5);
+        const startMinutes = Math.min(TASK_DEADLINE_MINUTES - 30, Math.ceil((now.getHours() * 60 + now.getMinutes() + 5) / 5) * 5);
         const task = {
           id: uid('task'),
           title: t('tasks.newTask'),
           start: minutesToTime(startMinutes),
-          end: minutesToTime(Math.min(23 * 60 + 59, startMinutes + 20)),
+          end: TASK_DEADLINE,
           done: false,
           late: false,
           startedAt: null,
