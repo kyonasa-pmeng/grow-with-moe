@@ -275,7 +275,7 @@
             ),
             h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' } },
               h('span', { className: 'st-date-tag' }, dateLabel(save.day, lang)),
-              h('span', { className: 'st-chip gold' }, h(Icon, { name: 'clock', size: 11 }), t('tasks.deadline', { time: TASK_DEADLINE }))
+              h('span', { className: 'st-chip gold' }, h(Icon, { name: 'clock', size: 11 }), t('tasks.deadline', { time: save.deadline }))
             )
           ),
           h('div', { className: 'st-progress-line' },
@@ -297,7 +297,7 @@
             save.tasks.length === 0
               ? h('div', { className: 'st-empty' }, t('tasks.empty'))
               : save.tasks.map((task, index) => {
-                  const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task) };
+                  const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task, save.deadline) };
                   const invalid = !taskWindowValid(task);
                   const running = !task.done && !!task.startedAt;
                   const remaining = running ? remainingClock(limit.end, now) : null;
@@ -339,7 +339,7 @@
                           className: 'st-time',
                           type: 'time',
                           value: task.end,
-                          max: TASK_DEADLINE,
+                          max: save.deadline,
                           disabled: task.done || running || achieved,
                           'aria-label': t('tasks.finish'),
                           onChange: (event) => props.onTimeChange(task.id, 'end', event.target.value),
@@ -414,7 +414,7 @@
           h('div', { className: 'st-card' },
             h('div', { className: 'st-card-title' }, h(Icon, { name: 'sparkle' }), t('tasks.reward')),
             h('div', { className: 'st-gift-hint' },
-              h('div', null, t('tasks.deadlineNote', { time: TASK_DEADLINE })),
+              h('div', null, t('tasks.deadlineNote', { time: save.deadline })),
               h('div', { style: { marginTop: '4px' } }, t('tasks.rewardBody')),
               h('div', { style: { marginTop: '4px' } }, t('tasks.streakBody'))
             )
@@ -684,7 +684,9 @@
       const [name, setName] = useState('');
       const [error, setError] = useState('');
       const [busy, setBusy] = useState(false);
+      const [deadlineDraft, setDeadlineDraft] = useState(save.deadline);
       const inputRef = useRef(null);
+      useEffect(() => { setDeadlineDraft(save.deadline); }, [save.deadline]);
       const customs = save.medals.filter((medal) => medal.kind === 'custom')
         .sort((a, b) => new Date(b.earnedAt).getTime() - new Date(a.earnedAt).getTime());
       const onFile = async (event) => {
@@ -792,6 +794,29 @@
                     }, h(Icon, { name: 'trash', size: 15 }))
                   ))
                 )
+          ),
+          h('div', { className: 'st-card' },
+            h('div', { className: 'st-card-head' },
+              h('div', { className: 'st-card-title' }, h(Icon, { name: 'clock' }), t('parent.deadlineTitle')),
+              h('div', { className: 'st-card-sub' }, t('parent.deadlineCurrent', { time: save.deadline }))
+            ),
+            h('div', { className: 'st-security-note' }, t('parent.deadlineNote')),
+            h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' } },
+              h('input', {
+                type: 'time',
+                className: 'st-input',
+                style: { flex: 1, minWidth: 0 },
+                value: deadlineDraft,
+                'aria-label': t('parent.deadlineTitle'),
+                onChange: (event) => setDeadlineDraft(event.target.value),
+              }),
+              h('button', {
+                type: 'button',
+                className: 'st-btn primary small',
+                disabled: !deadlineDraft || deadlineDraft === save.deadline,
+                onClick: () => props.onChangeDeadline(deadlineDraft),
+              }, t('parent.deadlineSave'))
+            )
           ),
           h('div', { className: 'st-card' },
             h('div', { className: 'st-card-head' },

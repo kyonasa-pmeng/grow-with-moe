@@ -114,7 +114,7 @@
       };
 
       const createCharacter = (name, gender) => {
-        const fresh = createSave(name, gender, new Date(), lang);
+        const fresh = createSave(name, gender, new Date(), lang, save && save.deadline ? save.deadline : undefined);
         if (save && save.pin) fresh.pin = save.pin;
         setSave(fresh);
         setScreen('home');
@@ -137,7 +137,7 @@
         const task = save.tasks.find((entry) => entry.id === taskId);
         if (!task || task.done) return;
         const now = new Date();
-        const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task) };
+        const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task, save.deadline) };
         let message = t('tasks.startOk');
         if (now.getTime() < limit.start.getTime()) message = t('tasks.startEarly');
         else if (now.getTime() > limit.end.getTime()) message = t('tasks.startLate');
@@ -154,7 +154,7 @@
         const task = save.tasks.find((entry) => entry.id === taskId);
         if (!task || task.done) return;
         const now = new Date();
-        const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task) };
+        const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task, save.deadline) };
         const late = now.getTime() > limit.end.getTime();
         const early = now.getTime() < limit.start.getTime();
         const next = Object.assign({}, save, {
@@ -186,9 +186,9 @@
       const changeTaskTime = (taskId, field, value) => {
         if (!save || !value) return;
         let nextValue = value;
-        if (field === 'end' && timeToMinutes(value) > TASK_DEADLINE_MINUTES) {
-          nextValue = TASK_DEADLINE;
-          showToast(t('tasks.deadlineClamp', { time: TASK_DEADLINE }), 'warn');
+        if (field === 'end' && timeToMinutes(value) > deadlineMinutes(save.deadline)) {
+          nextValue = save.deadline;
+          showToast(t('tasks.deadlineClamp', { time: save.deadline }), 'warn');
         }
         setSave(Object.assign({}, save, {
           tasks: save.tasks.map((entry) => (
@@ -209,12 +209,12 @@
       const addTask = () => {
         if (!save) return;
         const now = new Date();
-        const startMinutes = Math.min(TASK_DEADLINE_MINUTES - 30, Math.ceil((now.getHours() * 60 + now.getMinutes() + 5) / 5) * 5);
+        const startMinutes = Math.min(Math.max(0, deadlineMinutes(save.deadline) - 30), Math.ceil((now.getHours() * 60 + now.getMinutes() + 5) / 5) * 5);
         const task = {
           id: uid('task'),
           title: t('tasks.newTask'),
           start: minutesToTime(startMinutes),
-          end: TASK_DEADLINE,
+          end: save.deadline,
           done: false,
           late: false,
           startedAt: null,
@@ -296,6 +296,18 @@
         }
       };
 
+      const changeDeadline = (value) => {
+        if (!save || !validTime(value)) return;
+        const limit = timeToMinutes(value);
+        const nextTasks = save.tasks.map((entry) => {
+          let start = entry.start;
+          if (timeToMinutes(start) >= limit) start = minutesToTime(Math.max(0, limit - 30));
+          return Object.assign({}, entry, { end: value, start });
+        });
+        setSave(Object.assign({}, save, { deadline: value, tasks: nextTasks }));
+        showToast(t('parent.deadlineSaved'), 'good');
+      };
+
       const lockParent = () => {
         setUnlocked(false);
         setScreen('home');
@@ -346,6 +358,7 @@
           onAddCustom: addCustom,
           onDeleteCustom: deleteCustom,
           onChangePin: () => setPinFlow({ intent: 'change' }),
+          onChangeDeadline: changeDeadline,
           onLock: lockParent,
         });
       } else {
