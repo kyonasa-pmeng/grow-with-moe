@@ -10,7 +10,6 @@ python3 -m http.server 7332 --directory sprout-time/standalone
 
 也可以直接双击 `index.html`；推荐用本地服务器，浏览器对 `file://` 的存储限制更少。
 
-落地页的「家长专区」按钮会打开游戏并直接进入家长验证（首次使用需要先创建角色）；游戏内顶部导航和「今日日常」页右上角也有家长入口。
 
 ## 文件
 

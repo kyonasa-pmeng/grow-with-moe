@@ -93,25 +93,6 @@
         );
       }
 
-      function openParent() {
-        var launcher = document.querySelector('.st-host-cta .st-launch');
-        if (!launcher) return;
-        launcher.click();
-        var attempts = 0;
-        function findAndClick() {
-          var navs = document.querySelectorAll('.st-nav-btn');
-          for (var i = 0; i < navs.length; i += 1) {
-            if ((navs[i].textContent || '').indexOf('家长专区') >= 0) {
-              navs[i].click();
-              return;
-            }
-          }
-          attempts += 1;
-          if (attempts < 40) window.setTimeout(findAndClick, 100);
-        }
-        window.setTimeout(findAndClick, 100);
-      }
-
       function App() {
         return React.createElement(
           'div',
@@ -157,12 +138,6 @@
                   'div',
                   { className: 'st-host-cta' },
                   React.createElement(Launcher, { wide: true, t: t }),
-                  React.createElement('button', {
-                    type: 'button',
-                    className: 'st-host-parent',
-                    title: '需要家长密码',
-                    onClick: openParent,
-                  }, React.createElement('span', null, '家长专区')),
                   React.createElement('span', { className: 'st-host-hint' }, '首次进入会创建角色 · 进度只存在本机')
                 )
               ),
