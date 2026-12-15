@@ -116,7 +116,7 @@
       'nav.tasks': '今日日常',
       'nav.dress': '换装',
       'nav.awards': '成就',
-      'nav.parent': '成就套装',
+      'nav.parent': '家长专区',
       'nav.close': '关闭',
       'common.cancel': '取消',
       'common.confirm': '确定',

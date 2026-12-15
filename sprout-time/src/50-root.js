@@ -330,6 +330,7 @@
           onStart: startTask,
           onComplete: completeTask,
           onSelectTheme: selectTheme,
+          onOpenParent: () => navigate('parent'),
           onGoHome: () => setScreen('home'),
         });
       } else if (screen === 'dress') {

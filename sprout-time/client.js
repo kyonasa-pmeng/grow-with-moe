@@ -125,7 +125,7 @@ window.__ModuleLoader__.load({
       'nav.tasks': '今日日常',
       'nav.dress': '换装',
       'nav.awards': '成就',
-      'nav.parent': '成就套装',
+      'nav.parent': '家长专区',
       'nav.close': '关闭',
       'common.cancel': '取消',
       'common.confirm': '确定',
@@ -2922,7 +2922,9 @@ window.__ModuleLoader__.load({
             ),
             h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' } },
               h('span', { className: 'st-date-tag' }, dateLabel(save.day, lang)),
-              h('span', { className: 'st-chip gold' }, h(Icon, { name: 'clock', size: 11 }), t('tasks.deadline', { time: save.deadline }))
+              h('span', { className: 'st-chip gold' }, h(Icon, { name: 'clock', size: 11 }), t('tasks.deadline', { time: save.deadline })),
+              h('button', { type: 'button', className: 'st-btn ghost small', onClick: () => props.onOpenParent() },
+                h(Icon, { name: 'lock', size: 12 }), t('nav.parent'))
             )
           ),
           h('div', { className: 'st-progress-line' },
@@ -4086,6 +4088,7 @@ window.__ModuleLoader__.load({
           onStart: startTask,
           onComplete: completeTask,
           onSelectTheme: selectTheme,
+          onOpenParent: () => navigate('parent'),
           onGoHome: () => setScreen('home'),
         });
       } else if (screen === 'dress') {
