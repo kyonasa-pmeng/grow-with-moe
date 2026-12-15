@@ -199,7 +199,7 @@ window.__ModuleLoader__.load({
       'stage.grow': '蓬勃',
       'stage.shine': '闪耀',
       'tasks.title': '今日日常',
-      'tasks.sub': '给每件事留出时间，在计划结束前完成它。',
+      'tasks.sub': '今天的任务由家长安排；在计划结束前完成它。',
       'tasks.progress': '{done}/{total} 项完成',
       'tasks.add': '添加一项',
       'tasks.newTask': '新的任务',
@@ -236,6 +236,7 @@ window.__ModuleLoader__.load({
       'tasks.streakBody': '连续 30 天，还有金色 10 元兑换券。',
       'tasks.total': '共 {n} 项',
       'tasks.empty': '今天还没有安排，点「添加一项」开始吧。',
+      'tasks.emptyChild': '家长还没有配置今天的打卡任务，请让家长到家长专区添加。',
       'tasks.back': '返回首页',
       'tasks.timeSep': '至',
       'tasks.itemCount': '{n} 件',
@@ -352,7 +353,7 @@ window.__ModuleLoader__.load({
       'parent.deadlineSave': '保存截止时间',
       'parent.deadlineSaved': '截止时间已更新。',
       'parent.tasksTitle': '每日打卡任务',
-      'parent.tasksNote': '这里可以改任务名称、时间，增删任务；改动立即保存，之后的每天沿用。孩子也可以在「今日日常」里调整。',
+      'parent.tasksNote': '这里可以改任务名称、开始/结束时间，增删任务；改动立即保存，之后的每天沿用。孩子端只读，只能开始/完成打卡。',
       'parent.tasksCurrent': '{n} 项',
       'parent.customBadge': '家长成就',
       'reward.title': '今日达成!',
@@ -463,7 +464,7 @@ window.__ModuleLoader__.load({
       'stage.grow': 'Bloom',
       'stage.shine': 'Shine',
       'tasks.title': "Today's routine",
-      'tasks.sub': 'Give every task a window and finish before it ends.',
+      'tasks.sub': 'Today’s tasks are set by your grown-up; finish each before its planned end.',
       'tasks.progress': '{done}/{total} done',
       'tasks.add': 'Add a task',
       'tasks.newTask': 'New task',
@@ -500,6 +501,7 @@ window.__ModuleLoader__.load({
       'tasks.streakBody': 'A 30-day streak also wins a golden ¥10 coupon.',
       'tasks.total': '{n} tasks',
       'tasks.empty': 'Nothing planned. Tap “Add a task” to begin.',
+      'tasks.emptyChild': 'No check-in tasks yet. Ask a grown-up to add them in the Grown-ups area.',
       'tasks.back': 'Back home',
       'tasks.timeSep': 'to',
       'tasks.itemCount': '{n} items',
@@ -616,7 +618,7 @@ window.__ModuleLoader__.load({
       'parent.deadlineSave': 'Save cutoff',
       'parent.deadlineSaved': 'Cutoff updated.',
       'parent.tasksTitle': 'Daily check-in tasks',
-      'parent.tasksNote': 'Rename, retime, add, or remove tasks here. Changes save immediately and carry over to later days. Your child can also adjust them in Today.',
+      'parent.tasksNote': 'Rename, retime, add, or remove tasks here. Changes save immediately and carry over to later days. The child view is read-only; your child can only start and complete check-ins.',
       'parent.tasksCurrent': '{n} tasks',
       'parent.customBadge': 'Family achievement',
       'reward.title': 'Today complete!',
@@ -2026,6 +2028,7 @@ window.__ModuleLoader__.load({
       .st-task-main { min-width: 0; }
       .st-task-top { display: flex; align-items: center; gap: 8px; }
       .st-task-title-input { flex: 1; min-width: 0; height: 25px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; outline: none; border-bottom: 1.5px dashed transparent; }
+      .st-task-title-text { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .st-task-title-input:hover { border-bottom-color: #E5DFF2; }
       .st-task-title-input:focus { border-bottom-color: var(--mint); }
       .st-task-title-input:disabled { color: #6B6588; }
@@ -2040,6 +2043,7 @@ window.__ModuleLoader__.load({
       .st-time:focus { border-color: #8FE0B6; box-shadow: 0 0 0 3px #E9F9F0; }
       .st-time:disabled { opacity: .55; }
       .st-time-sep { color: #B6AFCA; font-size: 10px; font-weight: 800; }
+      .st-time-static { display: inline-flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 8px; border: 1.5px solid #EAE4F5; background: #FBFAFE; color: #5B5578; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
       .st-task-note { margin-left: auto; font-size: 9.5px; font-weight: 700; color: #A39DBA; }
       .st-task-note.warn { color: #C25E4A; }
       .st-task-actions { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
@@ -2938,7 +2942,7 @@ window.__ModuleLoader__.load({
               : null,
           h('div', { className: 'st-task-list' },
             save.tasks.length === 0
-              ? h('div', { className: 'st-empty' }, t('tasks.empty'))
+              ? h('div', { className: 'st-empty' }, t('tasks.emptyChild'))
               : save.tasks.map((task, index) => {
                   const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task, save.deadline) };
                   const invalid = !taskWindowValid(task);
@@ -2957,36 +2961,13 @@ window.__ModuleLoader__.load({
                       task.done ? h(Icon, { name: task.late ? 'clock' : 'check', size: 15 }) : String(index + 1)),
                     h('div', { className: 'st-task-main' },
                       h('div', { className: 'st-task-top' },
-                        h('input', {
-                          className: 'st-task-title-input',
-                          value: task.title,
-                          maxLength: 24,
-                          disabled: task.done || achieved,
-                          placeholder: t('tasks.namePh'),
-                          'aria-label': t('tasks.namePh'),
-                          onChange: (event) => props.onTitleChange(task.id, event.target.value),
-                        }),
+                        h('div', { className: 'st-task-title-text' }, task.title || t('tasks.namePh')),
                         renderStatus(task, remaining, task.late)
                       ),
                       h('div', { className: 'st-task-meta' },
-                        h('input', {
-                          className: 'st-time',
-                          type: 'time',
-                          value: task.start,
-                          disabled: task.done || running || achieved,
-                          'aria-label': t('tasks.start'),
-                          onChange: (event) => props.onTimeChange(task.id, 'start', event.target.value),
-                        }),
+                        h('span', { className: 'st-time-static' }, task.start),
                         h('span', { className: 'st-time-sep' }, t('tasks.timeSep')),
-                        h('input', {
-                          className: 'st-time',
-                          type: 'time',
-                          value: task.end,
-                          max: save.deadline,
-                          disabled: task.done || running || achieved,
-                          'aria-label': t('tasks.finish'),
-                          onChange: (event) => props.onTimeChange(task.id, 'end', event.target.value),
-                        }),
+                        h('span', { className: 'st-time-static' }, task.end),
                         h('span', { className: 'st-task-note' + (invalid ? ' warn' : '') },
                           invalid
                             ? t('tasks.invalid')
@@ -3004,24 +2985,11 @@ window.__ModuleLoader__.load({
                               disabled: invalid || achieved,
                               onClick: () => (running ? props.onComplete(task.id) : props.onStart(task.id)),
                             }, running ? t('tasks.finish') : t('tasks.start'))
-                          : null,
-                        !task.done && !achieved
-                          ? h('button', {
-                              type: 'button',
-                              className: 'st-remove',
-                              title: t('common.delete'),
-                              'aria-label': t('common.delete'),
-                              onClick: () => props.onRemoveTask(task.id),
-                            }, h(Icon, { name: 'trash', size: 14 }))
                           : null
                       )
                     )
                   );
                 }),
-            !achieved
-              ? h('button', { type: 'button', className: 'st-task-add', onClick: props.onAddTask },
-                  h(Icon, { name: 'plus', size: 13 }), t('tasks.add'))
-              : null
           )
         ),
         h('div', { className: 'st-col' },
@@ -4117,10 +4085,6 @@ window.__ModuleLoader__.load({
           t,
           onStart: startTask,
           onComplete: completeTask,
-          onTimeChange: changeTaskTime,
-          onTitleChange: changeTaskTitle,
-          onAddTask: addTask,
-          onRemoveTask: removeTask,
           onSelectTheme: selectTheme,
           onGoHome: () => setScreen('home'),
         });

@@ -149,6 +149,7 @@
       .st-task-main { min-width: 0; }
       .st-task-top { display: flex; align-items: center; gap: 8px; }
       .st-task-title-input { flex: 1; min-width: 0; height: 25px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; outline: none; border-bottom: 1.5px dashed transparent; }
+      .st-task-title-text { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .st-task-title-input:hover { border-bottom-color: #E5DFF2; }
       .st-task-title-input:focus { border-bottom-color: var(--mint); }
       .st-task-title-input:disabled { color: #6B6588; }
@@ -163,6 +164,7 @@
       .st-time:focus { border-color: #8FE0B6; box-shadow: 0 0 0 3px #E9F9F0; }
       .st-time:disabled { opacity: .55; }
       .st-time-sep { color: #B6AFCA; font-size: 10px; font-weight: 800; }
+      .st-time-static { display: inline-flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 8px; border: 1.5px solid #EAE4F5; background: #FBFAFE; color: #5B5578; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
       .st-task-note { margin-left: auto; font-size: 9.5px; font-weight: 700; color: #A39DBA; }
       .st-task-note.warn { color: #C25E4A; }
       .st-task-actions { display: flex; align-items: center; gap: 5px; margin-top: 8px; }

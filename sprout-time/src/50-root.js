@@ -329,10 +329,6 @@
           t,
           onStart: startTask,
           onComplete: completeTask,
-          onTimeChange: changeTaskTime,
-          onTitleChange: changeTaskTitle,
-          onAddTask: addTask,
-          onRemoveTask: removeTask,
           onSelectTheme: selectTheme,
           onGoHome: () => setScreen('home'),
         });

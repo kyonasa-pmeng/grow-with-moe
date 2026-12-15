@@ -295,7 +295,7 @@
               : null,
           h('div', { className: 'st-task-list' },
             save.tasks.length === 0
-              ? h('div', { className: 'st-empty' }, t('tasks.empty'))
+              ? h('div', { className: 'st-empty' }, t('tasks.emptyChild'))
               : save.tasks.map((task, index) => {
                   const limit = { start: taskWindow(save.day, task).start, end: taskDeadline(save.day, task, save.deadline) };
                   const invalid = !taskWindowValid(task);
@@ -314,36 +314,13 @@
                       task.done ? h(Icon, { name: task.late ? 'clock' : 'check', size: 15 }) : String(index + 1)),
                     h('div', { className: 'st-task-main' },
                       h('div', { className: 'st-task-top' },
-                        h('input', {
-                          className: 'st-task-title-input',
-                          value: task.title,
-                          maxLength: 24,
-                          disabled: task.done || achieved,
-                          placeholder: t('tasks.namePh'),
-                          'aria-label': t('tasks.namePh'),
-                          onChange: (event) => props.onTitleChange(task.id, event.target.value),
-                        }),
+                        h('div', { className: 'st-task-title-text' }, task.title || t('tasks.namePh')),
                         renderStatus(task, remaining, task.late)
                       ),
                       h('div', { className: 'st-task-meta' },
-                        h('input', {
-                          className: 'st-time',
-                          type: 'time',
-                          value: task.start,
-                          disabled: task.done || running || achieved,
-                          'aria-label': t('tasks.start'),
-                          onChange: (event) => props.onTimeChange(task.id, 'start', event.target.value),
-                        }),
+                        h('span', { className: 'st-time-static' }, task.start),
                         h('span', { className: 'st-time-sep' }, t('tasks.timeSep')),
-                        h('input', {
-                          className: 'st-time',
-                          type: 'time',
-                          value: task.end,
-                          max: save.deadline,
-                          disabled: task.done || running || achieved,
-                          'aria-label': t('tasks.finish'),
-                          onChange: (event) => props.onTimeChange(task.id, 'end', event.target.value),
-                        }),
+                        h('span', { className: 'st-time-static' }, task.end),
                         h('span', { className: 'st-task-note' + (invalid ? ' warn' : '') },
                           invalid
                             ? t('tasks.invalid')
@@ -361,24 +338,11 @@
                               disabled: invalid || achieved,
                               onClick: () => (running ? props.onComplete(task.id) : props.onStart(task.id)),
                             }, running ? t('tasks.finish') : t('tasks.start'))
-                          : null,
-                        !task.done && !achieved
-                          ? h('button', {
-                              type: 'button',
-                              className: 'st-remove',
-                              title: t('common.delete'),
-                              'aria-label': t('common.delete'),
-                              onClick: () => props.onRemoveTask(task.id),
-                            }, h(Icon, { name: 'trash', size: 14 }))
                           : null
                       )
                     )
                   );
                 }),
-            !achieved
-              ? h('button', { type: 'button', className: 'st-task-add', onClick: props.onAddTask },
-                  h(Icon, { name: 'plus', size: 13 }), t('tasks.add'))
-              : null
           )
         ),
         h('div', { className: 'st-col' },
