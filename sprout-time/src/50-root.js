@@ -359,6 +359,10 @@
           onDeleteCustom: deleteCustom,
           onChangePin: () => setPinFlow({ intent: 'change' }),
           onChangeDeadline: changeDeadline,
+          onTaskTitleChange: changeTaskTitle,
+          onTaskTimeChange: changeTaskTime,
+          onAddTask: addTask,
+          onRemoveTask: removeTask,
           onLock: lockParent,
         });
       } else {

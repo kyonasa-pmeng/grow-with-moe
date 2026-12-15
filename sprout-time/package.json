@@ -1,6 +1,6 @@
 {
   "name": "@local/sprout-time",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "A pixel time-management pet game: finish daily routines, collect themed outfits, and unlock medals and coupons.",
   "type": "module",

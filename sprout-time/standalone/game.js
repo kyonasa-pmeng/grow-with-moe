@@ -351,6 +351,9 @@ window.__ModuleLoader__.load({
       'parent.deadlineCurrent': '当前 {time}',
       'parent.deadlineSave': '保存截止时间',
       'parent.deadlineSaved': '截止时间已更新。',
+      'parent.tasksTitle': '每日打卡任务',
+      'parent.tasksNote': '这里可以改任务名称、时间，增删任务；改动立即保存，之后的每天沿用。孩子也可以在「今日日常」里调整。',
+      'parent.tasksCurrent': '{n} 项',
       'parent.customBadge': '家长成就',
       'reward.title': '今日达成!',
       'reward.sub': '所有日常都在计划时间内完成。',
@@ -612,6 +615,9 @@ window.__ModuleLoader__.load({
       'parent.deadlineCurrent': 'Current {time}',
       'parent.deadlineSave': 'Save cutoff',
       'parent.deadlineSaved': 'Cutoff updated.',
+      'parent.tasksTitle': 'Daily check-in tasks',
+      'parent.tasksNote': 'Rename, retime, add, or remove tasks here. Changes save immediately and carry over to later days. Your child can also adjust them in Today.',
+      'parent.tasksCurrent': '{n} tasks',
       'parent.customBadge': 'Family achievement',
       'reward.title': 'Today complete!',
       'reward.sub': 'Every routine finished on time.',
@@ -3457,6 +3463,67 @@ window.__ModuleLoader__.load({
           ),
           h('div', { className: 'st-card' },
             h('div', { className: 'st-card-head' },
+              h('div', { className: 'st-card-title' }, h(Icon, { name: 'list' }), t('parent.tasksTitle')),
+              h('div', { className: 'st-card-sub' }, t('parent.tasksCurrent', { n: save.tasks.length }))
+            ),
+            h('div', { className: 'st-security-note' }, t('parent.tasksNote')),
+            h('div', { className: 'st-custom-list', style: { marginTop: '8px' } },
+              save.tasks.length === 0
+                ? h('div', { className: 'st-empty', style: { padding: '8px 0' } }, t('tasks.empty'))
+                : save.tasks.map((task) => h('div', {
+                    key: task.id,
+                    className: 'st-custom',
+                    style: { flexDirection: 'column', alignItems: 'stretch', gap: '6px' },
+                  },
+                    h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+                      h('input', {
+                        className: 'st-input',
+                        style: { height: '32px', fontSize: '11.5px', flex: 1, minWidth: 0 },
+                        value: task.title,
+                        maxLength: 24,
+                        disabled: task.done,
+                        placeholder: t('tasks.namePh'),
+                        'aria-label': t('tasks.namePh'),
+                        onChange: (event) => props.onTaskTitleChange(task.id, event.target.value),
+                      }),
+                      h('button', {
+                        type: 'button',
+                        className: 'st-icon-btn',
+                        disabled: task.done,
+                        style: { opacity: task.done ? 0.35 : 1 },
+                        title: t('common.delete'),
+                        'aria-label': t('common.delete'),
+                        onClick: () => props.onRemoveTask(task.id),
+                      }, h(Icon, { name: 'trash', size: 15 }))
+                    ),
+                    h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+                      h('input', {
+                        className: 'st-time',
+                        type: 'time',
+                        value: task.start,
+                        disabled: task.done,
+                        'aria-label': t('tasks.start'),
+                        onChange: (event) => props.onTaskTimeChange(task.id, 'start', event.target.value),
+                      }),
+                      h('span', { className: 'st-time-sep' }, t('tasks.timeSep')),
+                      h('input', {
+                        className: 'st-time',
+                        type: 'time',
+                        value: task.end,
+                        max: save.deadline,
+                        disabled: task.done,
+                        'aria-label': t('tasks.finish'),
+                        onChange: (event) => props.onTaskTimeChange(task.id, 'end', event.target.value),
+                      }),
+                      task.done ? h('span', { className: 'st-status done' }, h(Icon, { name: 'check', size: 10 }), t('tasks.done')) : null
+                    )
+                  ))
+            ),
+            h('button', { type: 'button', className: 'st-task-add', onClick: props.onAddTask },
+              h(Icon, { name: 'plus', size: 13 }), t('tasks.add'))
+          ),
+          h('div', { className: 'st-card' },
+            h('div', { className: 'st-card-head' },
               h('div', { className: 'st-card-title' }, h(Icon, { name: 'key' }), t('parent.securityTitle'))
             ),
             h('div', { className: 'st-pin-status' },
@@ -4080,6 +4147,10 @@ window.__ModuleLoader__.load({
           onDeleteCustom: deleteCustom,
           onChangePin: () => setPinFlow({ intent: 'change' }),
           onChangeDeadline: changeDeadline,
+          onTaskTitleChange: changeTaskTitle,
+          onTaskTimeChange: changeTaskTime,
+          onAddTask: addTask,
+          onRemoveTask: removeTask,
           onLock: lockParent,
         });
       } else {

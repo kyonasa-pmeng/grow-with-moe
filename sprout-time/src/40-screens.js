@@ -820,6 +820,67 @@
           ),
           h('div', { className: 'st-card' },
             h('div', { className: 'st-card-head' },
+              h('div', { className: 'st-card-title' }, h(Icon, { name: 'list' }), t('parent.tasksTitle')),
+              h('div', { className: 'st-card-sub' }, t('parent.tasksCurrent', { n: save.tasks.length }))
+            ),
+            h('div', { className: 'st-security-note' }, t('parent.tasksNote')),
+            h('div', { className: 'st-custom-list', style: { marginTop: '8px' } },
+              save.tasks.length === 0
+                ? h('div', { className: 'st-empty', style: { padding: '8px 0' } }, t('tasks.empty'))
+                : save.tasks.map((task) => h('div', {
+                    key: task.id,
+                    className: 'st-custom',
+                    style: { flexDirection: 'column', alignItems: 'stretch', gap: '6px' },
+                  },
+                    h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+                      h('input', {
+                        className: 'st-input',
+                        style: { height: '32px', fontSize: '11.5px', flex: 1, minWidth: 0 },
+                        value: task.title,
+                        maxLength: 24,
+                        disabled: task.done,
+                        placeholder: t('tasks.namePh'),
+                        'aria-label': t('tasks.namePh'),
+                        onChange: (event) => props.onTaskTitleChange(task.id, event.target.value),
+                      }),
+                      h('button', {
+                        type: 'button',
+                        className: 'st-icon-btn',
+                        disabled: task.done,
+                        style: { opacity: task.done ? 0.35 : 1 },
+                        title: t('common.delete'),
+                        'aria-label': t('common.delete'),
+                        onClick: () => props.onRemoveTask(task.id),
+                      }, h(Icon, { name: 'trash', size: 15 }))
+                    ),
+                    h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+                      h('input', {
+                        className: 'st-time',
+                        type: 'time',
+                        value: task.start,
+                        disabled: task.done,
+                        'aria-label': t('tasks.start'),
+                        onChange: (event) => props.onTaskTimeChange(task.id, 'start', event.target.value),
+                      }),
+                      h('span', { className: 'st-time-sep' }, t('tasks.timeSep')),
+                      h('input', {
+                        className: 'st-time',
+                        type: 'time',
+                        value: task.end,
+                        max: save.deadline,
+                        disabled: task.done,
+                        'aria-label': t('tasks.finish'),
+                        onChange: (event) => props.onTaskTimeChange(task.id, 'end', event.target.value),
+                      }),
+                      task.done ? h('span', { className: 'st-status done' }, h(Icon, { name: 'check', size: 10 }), t('tasks.done')) : null
+                    )
+                  ))
+            ),
+            h('button', { type: 'button', className: 'st-task-add', onClick: props.onAddTask },
+              h(Icon, { name: 'plus', size: 13 }), t('tasks.add'))
+          ),
+          h('div', { className: 'st-card' },
+            h('div', { className: 'st-card-head' },
               h('div', { className: 'st-card-title' }, h(Icon, { name: 'key' }), t('parent.securityTitle'))
             ),
             h('div', { className: 'st-pin-status' },
